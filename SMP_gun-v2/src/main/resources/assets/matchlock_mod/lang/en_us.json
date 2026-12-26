@@ -1,0 +1,16 @@
+{
+  "item.matchlock_mod.matchlock_musket": "Matchlock Musket",
+  "item.matchlock_mod.repeating_flintlock_pistol": "Repeating Flintlock Pistol",
+  "item.matchlock_mod.copper_ammo": "Copper Ammo",
+  "entity.matchlock_mod.copper_ammo": "Copper Ammo",
+  "category.matchlock_mod.musket": "SMP_gun (Matchlock Mod)",
+  "key.matchlock_mod.reload": "Reload Gun",
+  "key.matchlock_mod.inspect": "Inspect / Spin Gun",
+  "key.matchlock_mod.config": "Open Musket Config",
+  "message.matchlock_mod.empty": "Out of ammo! Press [R] to reload.",
+  "message.matchlock_mod.no_ammo": "No Copper Ammo in inventory!",
+  "message.matchlock_mod.wet_misfire": "Powder is wet from rain/water — misfire!",
+  "tooltip.matchlock_mod.ammo": "Ammo: %s / %s",
+  "tooltip.matchlock_mod.dual_ammo": "Dual Ammo: Main %s/%s | Off %s/%s",
+  "tooltip.matchlock_mod.shared_ammo": "Ammo: Copper Ammo (shared)"
+}

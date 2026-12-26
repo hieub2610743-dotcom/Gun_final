@@ -1,0 +1,57 @@
+SMP_gun v1.5.1 (MATCHLOCK MUSKET v12 + REPEATING FLINTLOCK PISTOL v3) — FABRIC 1.20.1 + GECKOLIB 4
+========================================================================================================
+
+1. YÊU CẦU CÀI ĐẶT KHI CHƠI
+----------------------------
+- Minecraft Java Edition 1.20.1
+- Fabric Loader >= 0.15.0 (khuyên dùng 0.15.11)
+- Fabric API (1.20.1, bản 0.92.2+1.20.1 trở lên)
+- GeckoLib 4 cho Fabric 1.20.1 (>= 4.4, bản build dùng 4.4.9)
+
+2. TÍNH NĂNG GỘP (MOD v1.5.1, mod_id: matchlock_mod)
+----------------------------------------------------
+- Dùng chung 1 loại vật phẩm đạn & 1 thực thể đạn duy nhất:
+  * Vật phẩm: `matchlock_mod:copper_ammo` (Copper Ingot + Gunpowder + Paper -> 4 viên).
+  * Thực thể: `matchlock_mod:copper_ammo` (`CopperAmmoEntity`). Đã gỡ bỏ hoàn toàn `LeadBallEntity`.
+  * Cả 2 khẩu súng đều khóa cứng kiểm tra `isOf(COPPER_AMMO_ITEM)`.
+- Vật lý đạn bay thẳng không trọng lực:
+  * `hasNoGravity()` trả về `true` và `getDragInWater()` trả về `1.0f` trên `CopperAmmoEntity`.
+  * Giữ nguyên vận tốc bay thẳng qua không khí và nước (không bị rơi hoặc chậm dần).
+- Sát thương tầm xa (Ranged Damage) & Khiên (Shield):
+  * Mọi viên đạn đều gây sát thương loại `DamageTypes.ARROW` qua `GunDamageHelper`.
+  * Khiên chặn được tất cả các phát bắn phía trước (kể cả Súng hỏa mai có `Piercing` và cự ly dí mặt < 2 block); đạn bị chặn sẽ hủy ngay không xuyên ra mục tiêu phía sau.
+  * Độ bền khiên bị trừ `1 + floor(damage)` mỗi phát (giữ hiệu ứng Unbreaking; hỗ trợ cả khi cấu hình sát thương < 3.0).
+- Súng hỏa mai (`matchlock_mod:matchlock_musket`):
+  * Sát thương gốc theo `MatchlockModConfig.bulletDamage` (mặc định `20.0`), tốc độ bay `8.0`, thời gian tồn tại theo `bulletMaxAgeTicks` (`60` tick).
+  * Phù phép: `Power`, `Quick Charge`, `Piercing` (`getEnchantability() = 14`).
+- Súng lục đá lửa liên thanh (`matchlock_mod:repeating_flintlock_pistol`):
+  * Cầm 1 tay (6 viên, bắn `0.4s`, nạp `3.0s`, xịt khi ướt `0.3s`, inspect `3.0s`).
+  * Cầm 2 tay (12 viên, bắn luân phiên `0.3s`, nạp `5.0s`, xịt khi ướt `0.1s`, inspect `3.0s`).
+  * Sát thương gốc `5.0` (tăng theo Power: I=`7.5`, II=`8.75`, III=`10.0`, IV=`11.25`, V=`12.5`), tốc độ bay `3.6`, tầm sát thương tối đa `15.0` block (trần `80` tick, có vệt khói).
+  * Bỏ qua i-frame (`resetIFrames = true`) để bắn liên thanh ăn đủ sát thương và trừ khiên từng viên.
+  * Phù phép: `Power`, `Quick Charge` (không mở `Piercing`, `getEnchantability() = 14`, ghi đè `isEnchantable = true` để đặt được vào bàn phù phép và đe).
+  * `Quick Charge` giảm `5` tick/cấp: 1 tay tối thiểu `45` tick (từ `60`), 2 tay tối thiểu `85` tick (từ `100`, lấy cấp cao nhất giữa 2 khẩu).
+
+3. CÁC TỆP ĐÃ THAY ĐỔI SO VỚI v1.5.0
+------------------------------------
+- Xóa: `src/main/java/com/example/matchlock_mod/entity/LeadBallEntity.java`
+- Thêm: `src/main/java/com/example/matchlock_mod/util/GunDamageHelper.java`
+- Sửa: `MatchlockMod.java`, `RepeatingFlintlockPistolItem.java`, `MatchlockModClient.java`,
+       `LivingEntityMixin.java`, `EnchantmentMixin.java`, `EnchantmentHelperMixin.java`,
+       `en_us.json`, `vi_vn.json`, `gradle.properties` (`mod_version=1.5.1`).
+
+4. ĐIỀU KHIỂN TRONG GAME
+-------------------------
+- R            : Nạp đạn (hỏa mai 5.0s, lục 1 tay 3.0s [tối thiểu 2.25s với QC III], lục 2 tay 5.0s [tối thiểu 4.25s với QC III]).
+- Chuột trái   : Bắn súng (chặn đào/đập block khi cầm súng).
+- Chuột phải   : Giữ để ngắm (ADS) với Súng hỏa mai; vô hiệu hóa khi cầm súng lục đá lửa.
+- G            : Xem / Xoay súng (Inspect) cho cả 2 loại súng.
+- O            : Mở màn hình cấu hình MatchlockModConfig.
+
+5. CÁCH BUILD FILE .JAR TRÊN GITHUB ACTIONS
+--------------------------------------------
+1. Giải nén SMP_gun-v2.zip vào một thư mục.
+2. Đưa TOÀN BỘ tệp & thư mục bên trong lên THƯ MỤC GỐC repo GitHub
+   (bật hiển thị tệp ẩn để không bỏ sót `.github/` và `.gitignore`).
+3. Push lên nhánh chính -> tab Actions -> chờ workflow "Build Fabric 1.20.1 Mod" chạy xanh
+   -> tải artifact `SMP_gun-fabric-1.20.1` (chọn file .jar chính, không lấy -sources.jar).
