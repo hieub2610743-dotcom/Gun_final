@@ -1,0 +1,55 @@
+SMP_gun (NỀN MATCHLOCK MOD v12 + REPEATING FLINTLOCK PISTOL v3) — FABRIC 1.20.1 + GECKOLIB 4
+==============================================================================================
+
+1. YÊU CẦU CÀI ĐẶT KHI CHƠI
+----------------------------
+- Minecraft Java Edition 1.20.1
+- Fabric Loader >= 0.15.0 (khuyên dùng 0.15.11)
+- Fabric API (1.20.1, bản 0.92.2+1.20.1 trở lên)
+- GeckoLib 4 cho Fabric 1.20.1 (>= 4.4, bản build dùng 4.4.9)
+
+2. TÍNH NĂNG GỘP (MOD v1.5.0, mod_id: matchlock_mod)
+----------------------------------------------------
+- Dùng chung 1 loại đạn duy nhất: `matchlock_mod:copper_ammo`
+  (công thức: Copper Ingot + Gunpowder + Paper -> 4 viên) thông qua item tag
+  `data/matchlock_mod/tags/items/musket_ammo.json`.
+  Đã loại bỏ hoàn toàn item/recipe/texture `blackpowder_cartridge`.
+- Súng hỏa mai (`matchlock_mod:matchlock_musket`):
+  Giữ nguyên toàn bộ tính năng, phù phép POWER / QUICK_CHARGE / PIERCING,
+  MatchlockModConfig (configVersion = 3), khóa tay phụ/totem và animation của v12.
+- Súng lục đá lửa liên thanh (`matchlock_mod:repeating_flintlock_pistol`):
+  Hỗ trợ cầm 1 tay và cầm 2 tay (Dual-Wield), 6 viên/khẩu (12 viên khi cầm 2 tay),
+  12 animation GeckoLib 4 kèm cánh tay skin Classic/Slim ở góc nhìn thứ nhất.
+  - 1 tay: bắn 0.4s, xịt thuốc mưa/nước 0.3s, nạp đạn 3.0s, inspect 3.0s.
+  - 2 tay: bắn luân phiên 0.3s, xịt thuốc mưa/nước 0.1s, nạp đạn 5.0s, inspect 3.0s.
+  - Công thức: 2 Iron Ingot + 1 Flint and Steel + 1 Gold Ingot + 1 Planks (hình chéo như v3).
+
+3. CÁC BẢN VÁ ĐÃ ÁP DỤNG KHI GỘP
+--------------------------------
+- Tách hoàn toàn code client khỏi RepeatingFlintlockPistolItem (dùng clientRendererFactory)
+  để tránh crash Dedicated Server.
+- Loại bỏ sounds.json sai đường dẫn của v3; chuyển sang SoundEvent chuẩn Minecraft qua
+  FlintlockSounds (có fallback an toàn).
+- Sửa giật keyframe t=0.0 của frizzen và hammer trong reload / dual_reload / dual_reload_left.
+- Sửa mốc âm thanh SPIN_WHOOSH khi dual_inspect (tick 17 -> tick 21) và sửa hướng giật ngang
+  yawKick cho người chơi tay trái (MainArm.LEFT).
+- Đồng bộ NBT ReloadTicks sang khẩu tay phụ khi nạp 2 tay.
+- Hợp nhất phím điều khiển và kiểm tra client.currentScreen != null cho cả 2 loại súng.
+- Bảo vệ crossProduct khi nhìn thẳng lên/xuống lúc tính vị trí đầu nòng Flintlock.
+- Đặt lại currentMode trong finally và chặn vẽ lặp bone tay khi isReRender ở renderer.
+
+4. ĐIỀU KHIỂN TRONG GAME
+-------------------------
+- R            : Nạp đạn cho súng đang cầm (hỏa mai 5.0s, lục 1 tay 3.0s, lục 2 tay 5.0s).
+- Chuột trái   : Bắn súng (chặn đào/đập block khi cầm súng).
+- Chuột phải   : Giữ để ngắm (ADS) với Súng hỏa mai; bị vô hiệu hóa khi cầm súng lục đá lửa.
+- G            : Xem / Xoay súng (Inspect) cho cả Súng hỏa mai và Súng lục đá lửa.
+- O            : Mở màn hình cấu hình MatchlockModConfig.
+
+5. CÁCH BUILD FILE .JAR TRÊN GITHUB ACTIONS
+--------------------------------------------
+1. Giải nén SMP_gun.zip vào một thư mục.
+2. Đưa TOÀN BỘ tệp & thư mục bên trong lên THƯ MỤC GỐC repo GitHub
+   (nhớ bật hiển thị tệp ẩn để không bỏ sót .github/ và .gitignore).
+3. Push lên nhánh chính -> tab Actions -> chờ workflow "Build Fabric 1.20.1 Mod" chạy xanh
+   -> tải artifact `SMP_gun-fabric-1.20.1` (chọn file .jar chính, không lấy -sources.jar).
